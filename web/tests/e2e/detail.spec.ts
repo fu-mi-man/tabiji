@@ -12,6 +12,9 @@ test.describe("詳細ページ", () => {
     await page.getByLabel("項目").fill("持ち物");
     await page.getByLabel("内容").fill("日焼け止め");
     await page.getByLabel("予定").first().fill("美ら海水族館");
+    await page.getByRole("button", { name: "予定を追加" }).click();
+    await page.getByLabel("予定").last().fill("長いURLのある予定");
+    await page.getByLabel("メモ").last().fill(`https://example.com/${"a".repeat(140)}`);
     await page.getByRole("button", { name: "日程を追加" }).click();
     await page.getByLabel("予定").last().fill("首里城");
     await page.getByRole("button", { name: "作成する" }).click();
@@ -37,7 +40,7 @@ test.describe("詳細ページ", () => {
   });
 
   test("「1日目」の見出しが表示される", async ({ page }) => {
-    await expect(page.getByText("1日目")).toBeVisible();
+    await expect(page.locator('[data-slot="badge"]').filter({ hasText: /^1日目$/ })).toBeVisible();
   });
 
   test("1日目のスケジュール「美ら海水族館」が表示される", async ({ page }) => {
@@ -45,7 +48,7 @@ test.describe("詳細ページ", () => {
   });
 
   test("「2日目」の見出しが表示される", async ({ page }) => {
-    await expect(page.getByText("2日目")).toBeVisible();
+    await expect(page.locator('[data-slot="badge"]').filter({ hasText: /^2日目$/ })).toBeVisible();
   });
 
   test("2日目のスケジュール「首里城」が表示される", async ({ page }) => {
@@ -61,6 +64,22 @@ test.describe("詳細ページ", () => {
     await context.grantPermissions(["clipboard-write"]);
     await page.getByRole("button", { name: "URLをコピー" }).click();
     await expect(page.getByText("URLをコピーしました")).toBeVisible();
+  });
+
+  test("2日目を選択したとき，2日目の予定だけが表示される", async ({ page }) => {
+    const filter = page.getByLabel("日程を選択");
+    await filter.getByText("2日目", { exact: true }).click();
+    await expect(page.getByText("美ら海水族館")).toHaveCount(0);
+    await expect(page.getByText("首里城")).toBeVisible();
+    await filter.getByText("全日", { exact: true }).click();
+    await expect(page.getByText("美ら海水族館")).toBeVisible();
+  });
+
+  test("長いURLがあるとき，モバイル画面の横幅を超えない", async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 667 });
+    await expect
+      .poll(() => page.evaluate(() => document.documentElement.scrollWidth))
+      .toBeLessThanOrEqual(375);
   });
 
   test("存在しない ID にアクセスしたとき，404 ページが表示される", async ({ page }) => {
