@@ -21,6 +21,7 @@ import { CalendarDays, GripVertical, PenLine, Plus, X } from "lucide-react";
 import { useActionState, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import type { CreateShioriState } from "@/app/create/actions";
+import { ALL_DAYS, DayFilter } from "@/components/features/common/DayFilter";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
@@ -225,6 +226,7 @@ export function CreateForm({
 
   // 行程セクションのstate
   const [days, setDays] = useState<Day[]>(initialDays);
+  const [selectedDay, setSelectedDay] = useState(ALL_DAYS);
   const nextDayIdRef = useRef(Math.max(0, ...initialDays.map((d) => d.id)) + 1);
   const nextScheduleIdRef = useRef(
     Math.max(0, ...initialDays.flatMap((d) => d.schedules.map((s) => s.id))) + 1,
@@ -252,12 +254,16 @@ export function CreateForm({
 
   /** 日程を末尾に追加する．上限は10日．追加時に予定を1件自動追加する */
   const addDay = () => {
+    if (days.length >= 10) return;
+    const id = nextDayIdRef.current++;
+    if (selectedDay !== ALL_DAYS) setSelectedDay(String(id));
+
     setDays((prev) => {
       if (prev.length >= 10) return prev;
       return [
         ...prev,
         {
-          id: nextDayIdRef.current++,
+          id,
           schedules: [
             {
               id: nextScheduleIdRef.current++,
@@ -273,6 +279,7 @@ export function CreateForm({
 
   /** 指定 id の日程を削除する */
   const removeDay = (id: number) => {
+    if (selectedDay === String(id)) setSelectedDay(ALL_DAYS);
     setDays((prev) => prev.filter((day) => day.id !== id));
   };
 
@@ -504,72 +511,80 @@ export function CreateForm({
           </Popover>
         </div>
 
+        <DayFilter
+          days={days.map((day, index) => ({ value: String(day.id), label: `${index + 1}日目` }))}
+          onChange={setSelectedDay}
+          value={selectedDay}
+        />
+
         {/* 日程グループリスト */}
-        {days.map((day, index) => (
-          <Card
-            className="gap-2 border-[#E5E4E1] bg-white shadow-[0_2px_12px_rgba(26,25,24,0.03)]"
-            key={day.id}
-          >
-            <CardHeader>
-              <CardTitle>
-                <Badge variant="step">{index + 1}日目</Badge>
-              </CardTitle>
-              <CardAction>
+        {days.map((day, index) =>
+          selectedDay === ALL_DAYS || selectedDay === String(day.id) ? (
+            <Card
+              className="gap-2 border-[#E5E4E1] bg-white shadow-[0_2px_12px_rgba(26,25,24,0.03)]"
+              key={day.id}
+            >
+              <CardHeader>
+                <CardTitle>
+                  <Badge variant="step">{index + 1}日目</Badge>
+                </CardTitle>
+                <CardAction>
+                  <Button
+                    aria-label="日程を削除"
+                    className="relative cursor-pointer rounded-full before:absolute before:-inset-2.5 before:content-[''] active:scale-90"
+                    onClick={() => removeDay(day.id)}
+                    size="icon-sm"
+                    type="button"
+                    variant="destructive"
+                  >
+                    <X />
+                  </Button>
+                </CardAction>
+              </CardHeader>
+
+              <CardContent className="flex flex-col gap-3">
+                {/* スケジュールリスト */}
+                <DndContext
+                  id={`schedule-dnd-${day.id}`}
+                  onDragEnd={(event: DragEndEvent) => {
+                    const { active, over } = event;
+                    if (over && active.id !== over.id) {
+                      reorderSchedule(day.id, active.id as number, over.id as number);
+                    }
+                  }}
+                  sensors={sensors}
+                >
+                  <SortableContext
+                    items={day.schedules.map((s) => s.id)}
+                    strategy={verticalListSortingStrategy}
+                  >
+                    {day.schedules.map((schedule, scheduleIndex) => (
+                      <SortableScheduleCard
+                        daySchedulesCount={day.schedules.length}
+                        key={schedule.id}
+                        onRemove={() => removeSchedule(day.id, schedule.id)}
+                        onUpdate={(field, value) => updateSchedule(day.id, schedule.id, field, value)}
+                        schedule={schedule}
+                        scheduleIndex={scheduleIndex}
+                      />
+                    ))}
+                  </SortableContext>
+                </DndContext>
+
+                {/* 予定を追加ボタン */}
                 <Button
-                  aria-label="日程を削除"
-                  className="relative cursor-pointer rounded-full before:absolute before:-inset-2.5 before:content-[''] active:scale-90"
-                  onClick={() => removeDay(day.id)}
-                  size="icon-sm"
+                  className="relative h-11 w-full cursor-pointer border-[#D1D0CD] border-dashed text-[#6D6C6A] text-xs before:absolute before:-inset-[2px] before:content-[''] hover:bg-[#F5F5F4] hover:text-[#6D6C6A] active:scale-95"
+                  onClick={() => addSchedule(day.id)}
                   type="button"
-                  variant="destructive"
+                  variant="outline"
                 >
-                  <X />
+                  <Plus className="size-4" />
+                  予定を追加
                 </Button>
-              </CardAction>
-            </CardHeader>
-
-            <CardContent className="flex flex-col gap-3">
-              {/* スケジュールリスト */}
-              <DndContext
-                id={`schedule-dnd-${day.id}`}
-                onDragEnd={(event: DragEndEvent) => {
-                  const { active, over } = event;
-                  if (over && active.id !== over.id) {
-                    reorderSchedule(day.id, active.id as number, over.id as number);
-                  }
-                }}
-                sensors={sensors}
-              >
-                <SortableContext
-                  items={day.schedules.map((s) => s.id)}
-                  strategy={verticalListSortingStrategy}
-                >
-                  {day.schedules.map((schedule, scheduleIndex) => (
-                    <SortableScheduleCard
-                      daySchedulesCount={day.schedules.length}
-                      key={schedule.id}
-                      onRemove={() => removeSchedule(day.id, schedule.id)}
-                      onUpdate={(field, value) => updateSchedule(day.id, schedule.id, field, value)}
-                      schedule={schedule}
-                      scheduleIndex={scheduleIndex}
-                    />
-                  ))}
-                </SortableContext>
-              </DndContext>
-
-              {/* 予定を追加ボタン */}
-              <Button
-                className="relative h-11 w-full cursor-pointer border-[#D1D0CD] border-dashed text-[#6D6C6A] text-xs before:absolute before:-inset-[2px] before:content-[''] hover:bg-[#F5F5F4] hover:text-[#6D6C6A] active:scale-95"
-                onClick={() => addSchedule(day.id)}
-                type="button"
-                variant="outline"
-              >
-                <Plus className="size-4" />
-                予定を追加
-              </Button>
-            </CardContent>
-          </Card>
-        ))}
+              </CardContent>
+            </Card>
+          ) : null,
+        )}
       </section>
 
       {/* stateで管理している複雑なデータをFormDataに含めるためのhidden input */}
@@ -597,15 +612,17 @@ export function CreateForm({
           })),
         )}
       />
-      {/* 作成ボタン */}
-      <Button
-        className="h-[52px] w-full cursor-pointer gap-2 rounded-xl bg-[#3D8A5A] font-semibold text-base text-white shadow-[0_2px_8px_#3D8A5A30] hover:bg-[#2f6e47] active:scale-95"
-        disabled={pending}
-        type="submit"
-      >
-        <PenLine className="h-5 w-5" />
-        {pending ? "保存中..." : submitLabel}
-      </Button>
+      {/* 作成・更新ボタン */}
+      <div className="sticky bottom-0 z-30 -mx-5 -mb-6 border-[#E5E4E1] border-t bg-[#F5F4F1] px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+        <Button
+          className="h-[52px] w-full cursor-pointer gap-2 rounded-xl bg-[#3D8A5A] font-semibold text-base text-white shadow-[0_2px_8px_#3D8A5A30] hover:bg-[#2f6e47] active:scale-95"
+          disabled={pending}
+          type="submit"
+        >
+          <PenLine className="h-5 w-5" />
+          {pending ? "保存中..." : submitLabel}
+        </Button>
+      </div>
     </form>
   );
 }
