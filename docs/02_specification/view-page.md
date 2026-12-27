@@ -21,8 +21,4 @@
 
 各行の左列を `2.5rem`、右列を `minmax(0, 1fr)` にする。しおり名・概要・予定内の長いURLや英数字は `overflow-wrap: anywhere` で折り返し、メモの改行を保持する。
 
-| 修正前（幅375px） | 修正後（幅375px） |
-| --- | --- |
-| ![長いURLのある行でドットと本文が左にずれる](images/timeline-before.png) | ![URLが折り返されて各列が揃う](images/timeline-after.png) |
-
 将来、交通手段アイコンを追加する場合は `data-transport` 属性と `::after` 擬似要素を使い、予定以外の `<li>` を増やさない。
