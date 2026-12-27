@@ -359,7 +359,10 @@ export function CreateForm({
   };
 
   return (
-    <form action={formAction} className="flex flex-col gap-7 px-5 py-6">
+    <form
+      action={formAction}
+      className="flex flex-1 flex-col gap-7 px-5 pt-6 [&_input]:scroll-mb-24 [&_textarea]:scroll-mb-24"
+    >
       {/* タイトルセクション */}
       <section className="flex flex-col gap-2">
         <Label className="gap-1" htmlFor="title">
@@ -597,15 +600,16 @@ export function CreateForm({
           })),
         )}
       />
-      {/* 作成ボタン */}
-      <Button
-        className="h-[52px] w-full cursor-pointer gap-2 rounded-xl bg-[#3D8A5A] font-semibold text-base text-white shadow-[0_2px_8px_#3D8A5A30] hover:bg-[#2f6e47] active:scale-95"
-        disabled={pending}
-        type="submit"
-      >
-        <PenLine className="h-5 w-5" />
-        {pending ? "保存中..." : submitLabel}
-      </Button>
+      <div className="sticky bottom-0 z-30 -mx-5 mt-auto border-[#E5E4E1] border-t bg-[#F5F4F1] px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+        <Button
+          className="h-[52px] w-full cursor-pointer gap-2 rounded-xl bg-[#3D8A5A] font-semibold text-base text-white shadow-[0_2px_8px_#3D8A5A30] hover:bg-[#2f6e47] active:scale-95"
+          disabled={pending}
+          type="submit"
+        >
+          <PenLine className="h-5 w-5" />
+          {pending ? "保存中..." : submitLabel}
+        </Button>
+      </div>
     </form>
   );
 }

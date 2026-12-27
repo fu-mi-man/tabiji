@@ -60,7 +60,7 @@ export default async function EditPage({ params }: { params: Promise<{ id: strin
     shiori.startDate ?? shiori.schedules.find((s) => s.dayNumber === 1)?.date ?? "";
 
   return (
-    <main className="mx-auto min-h-dvh max-w-[480px] bg-[#F5F4F1]">
+    <main className="mx-auto flex min-h-dvh max-w-[480px] flex-col bg-[#F5F4F1]">
       <Header className="max-w-[480px] px-5" />
       <CreateForm
         action={updateShiori.bind(null, id)}
