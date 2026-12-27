@@ -64,7 +64,9 @@ export default async function ShioriPage({ params }: { params: Promise<{ id: str
     <main className="mx-auto min-h-dvh max-w-[480px] bg-[#F5F4F1]">
       <header className="flex flex-col gap-4 bg-[#3D8A5A] px-5 py-6">
         <div className="flex flex-col gap-1">
-          <h1 className="font-bold text-white text-xl tracking-tight">{shiori.title}</h1>
+          <h1 className="font-bold text-white text-xl tracking-tight [overflow-wrap:anywhere]">
+            {shiori.title}
+          </h1>
           {minDate && (
             <p className="text-base text-white/80">
               {!maxDate || minDate === maxDate
@@ -85,7 +87,7 @@ export default async function ShioriPage({ params }: { params: Promise<{ id: str
             {shiori.overviews
               .filter((o) => o.title || o.content)
               .map((overview) => (
-                <div className="flex flex-col gap-1" key={overview.id}>
+                <div className="flex flex-col gap-1 [overflow-wrap:anywhere]" key={overview.id}>
                   {overview.title && (
                     <div className="flex items-stretch gap-2.5">
                       <div className="w-1 shrink-0 rounded-sm bg-[#3D8A5A]" />
@@ -122,16 +124,16 @@ export default async function ShioriPage({ params }: { params: Promise<{ id: str
                   {schedules?.map((schedule, index) => {
                     const isLast = index === (schedules?.length ?? 0) - 1;
                     return (
-                      <div className="flex" key={schedule.id}>
+                      <div className="grid grid-cols-[2.5rem_minmax(0,1fr)]" key={schedule.id}>
                         {/* タイムライン（左側） */}
-                        <div className="relative flex w-10 flex-col items-center overflow-visible">
+                        <div className="relative flex flex-col items-center">
                           <div className="relative z-10 mt-1 size-3 shrink-0 rounded-full bg-[#3D8A5A]" />
                           {!isLast && (
                             <div className="absolute top-[10px] bottom-[-10px] left-1/2 w-0.5 -translate-x-1/2 bg-[#E5E4E1]" />
                           )}
                         </div>
                         {/* コンテンツ（右側） */}
-                        <div className="flex flex-col gap-1 pb-6 pl-1">
+                        <div className="flex min-w-0 flex-col gap-1 pb-6 pl-1 [overflow-wrap:anywhere]">
                           {schedule.time && (
                             <p className="font-semibold text-[#3D8A5A] text-sm">
                               {formatTime(schedule.time)}
@@ -143,7 +145,9 @@ export default async function ShioriPage({ params }: { params: Promise<{ id: str
                             </p>
                           )}
                           {schedule.note && (
-                            <p className="text-[#3D3C3A] text-xs">{schedule.note}</p>
+                            <p className="whitespace-pre-wrap text-[#3D3C3A] text-xs">
+                              {schedule.note}
+                            </p>
                           )}
                         </div>
                       </div>

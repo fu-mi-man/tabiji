@@ -11,9 +11,9 @@ test.describe("詳細ページ", () => {
     await page.getByRole("button", { name: "追加", exact: true }).click();
     await page.getByLabel("項目").fill("持ち物");
     await page.getByLabel("内容").fill("日焼け止め");
-    await page.getByLabel("予定").first().fill("美ら海水族館");
+    await page.getByLabel("予定", { exact: true }).first().fill("美ら海水族館");
     await page.getByRole("button", { name: "日程を追加" }).click();
-    await page.getByLabel("予定").last().fill("首里城");
+    await page.getByLabel("予定", { exact: true }).last().fill("首里城");
     await page.getByRole("button", { name: "作成する" }).click();
     await page.waitForURL(/\/i\//);
     shioriUrl = page.url();
