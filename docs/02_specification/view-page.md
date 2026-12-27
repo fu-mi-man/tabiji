@@ -11,34 +11,18 @@
 > 縦線・ドットに固定高さ（65px, 124px, 44px等）を指定してカードと位置合わせしている。
 > この構造ではカード内のテキスト量が変わると縦位置がズレる。
 
-### 推奨: CSS Gridで行単位に構成
+### 日ごとのタイムライン
 
-```html
-<ol class="timeline-grid" aria-label="1日目の行程">
-  <li class="timeline-item" data-transport="car">
-    <div class="timeline-marker" aria-hidden="true">●</div>
-    <article class="timeline-card">
-      <time datetime="10:00">10:00</time>
-      <h3>那覇空港 到着</h3>
-      <p>LCC利用。第2ターミナル</p>
-    </article>
-  </li>
+閲覧ページがしおりを取得して日別にまとめ、各日の見出しと日付を表示する。`components/features/view/ScheduleTimeline.tsx` はその日の予定を受け取り、時刻・予定名・メモとマーカーを描画する。
 
-  <li class="timeline-item">
-    <div class="timeline-marker" aria-hidden="true">●</div>
-    <article class="timeline-card">
-      <time datetime="12:30">12:30</time>
-      <h3>美ら海水族館</h3>
-      <p>ジンベエザメを見る！入場券は事前購入済み。</p>
-    </article>
-  </li>
-</ol>
-```
-
-- 左カラム（マーカー/接続線）と右カラム（カード）が**同じGrid行**にあるため、カード高さに自動追従する
-- 接続線は `border-left` + 擬似要素で実装（固定heightを使わない）
-- 交通手段アイコンは `data-transport` 属性 + `::after` 擬似要素で描画（`<li>` を増やさない）
+各予定を順序付きリストの1行とし、ドットと本文を同じGrid行に置く。縦線は次のドットまで行の高さに合わせて伸ばし、最終行には表示しない。
 
 ### 列幅と長文の折り返し
 
 各行の左列を `2.5rem`、右列を `minmax(0, 1fr)` にする。しおり名・概要・予定内の長いURLや英数字は `overflow-wrap: anywhere` で折り返し、メモの改行を保持する。
+
+| 修正前（幅375px） | 修正後（幅375px） |
+| --- | --- |
+| ![長いURLのある行でドットと本文が左にずれる](images/timeline-before.png) | ![URLが折り返されて各列が揃う](images/timeline-after.png) |
+
+将来、交通手段アイコンを追加する場合は `data-transport` 属性と `::after` 擬似要素を使い、予定以外の `<li>` を増やさない。

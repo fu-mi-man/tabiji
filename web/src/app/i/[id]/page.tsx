@@ -3,14 +3,10 @@ import { notFound } from "next/navigation";
 import z from "zod";
 import { CopyUrlButton } from "@/components/features/view/CopyUrlButton";
 import { EditButton } from "@/components/features/view/EditButton";
+import { ScheduleTimeline } from "@/components/features/view/ScheduleTimeline";
 import { Badge } from "@/components/ui/badge";
 import { db } from "@/db";
 import { shioris } from "@/db/schema";
-
-/** "10:38:00" → "10:38" */
-function formatTime(time: string): string {
-  return time.slice(0, 5);
-}
 
 /** "2026-03-15" → "3月15日（土）" */
 function formatDate(dateStr: string): string {
@@ -120,39 +116,7 @@ export default async function ShioriPage({ params }: { params: Promise<{ id: str
                     )}
                     <div className="h-px flex-1 bg-[#E5E4E1]" />
                   </div>
-                  {/* スケジュール一覧 */}
-                  {schedules?.map((schedule, index) => {
-                    const isLast = index === (schedules?.length ?? 0) - 1;
-                    return (
-                      <div className="grid grid-cols-[2.5rem_minmax(0,1fr)]" key={schedule.id}>
-                        {/* タイムライン（左側） */}
-                        <div className="relative flex flex-col items-center">
-                          <div className="relative z-10 mt-1 size-3 shrink-0 rounded-full bg-[#3D8A5A]" />
-                          {!isLast && (
-                            <div className="absolute top-[10px] bottom-[-10px] left-1/2 w-0.5 -translate-x-1/2 bg-[#E5E4E1]" />
-                          )}
-                        </div>
-                        {/* コンテンツ（右側） */}
-                        <div className="flex min-w-0 flex-col gap-1 pb-6 pl-1 [overflow-wrap:anywhere]">
-                          {schedule.time && (
-                            <p className="font-semibold text-[#3D8A5A] text-sm">
-                              {formatTime(schedule.time)}
-                            </p>
-                          )}
-                          {schedule.title && (
-                            <p className="font-semibold text-[#1A1918] text-base">
-                              {schedule.title}
-                            </p>
-                          )}
-                          {schedule.note && (
-                            <p className="whitespace-pre-wrap text-[#3D3C3A] text-xs">
-                              {schedule.note}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-                    );
-                  })}
+                  {schedules && <ScheduleTimeline dayNumber={dayNumber} schedules={schedules} />}
                 </div>
               ),
             )}
