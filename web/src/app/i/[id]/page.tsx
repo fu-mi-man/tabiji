@@ -1,6 +1,7 @@
 import { eq } from "drizzle-orm";
 import { notFound } from "next/navigation";
 import z from "zod";
+import { BottomActionBar } from "@/components/features/common/BottomActionBar";
 import { CopyUrlButton } from "@/components/features/view/CopyUrlButton";
 import { EditButton } from "@/components/features/view/EditButton";
 import { ScheduleTimeline } from "@/components/features/view/ScheduleTimeline";
@@ -57,24 +58,18 @@ export default async function ShioriPage({ params }: { params: Promise<{ id: str
     sortedDates.length > 0 ? sortedDates[sortedDates.length - 1] : (shiori.startDate ?? null);
 
   return (
-    <main className="mx-auto min-h-dvh max-w-[480px] bg-[#F5F4F1]">
-      <header className="flex flex-col gap-4 bg-[#3D8A5A] px-5 py-6">
-        <div className="flex flex-col gap-1">
-          <h1 className="font-bold text-white text-xl tracking-tight [overflow-wrap:anywhere]">
-            {shiori.title}
-          </h1>
-          {minDate && (
-            <p className="text-base text-white/80">
-              {!maxDate || minDate === maxDate
-                ? formatDate(minDate)
-                : `${formatDate(minDate)} 〜 ${formatDate(maxDate)}`}
-            </p>
-          )}
-        </div>
-        <div className="flex gap-2.5">
-          <CopyUrlButton />
-          <EditButton id={id} />
-        </div>
+    <main className="mx-auto flex min-h-dvh max-w-[480px] flex-col bg-[#F5F4F1]">
+      <header className="flex flex-col gap-1 bg-[#3D8A5A] px-5 py-6">
+        <h1 className="font-bold text-white text-xl tracking-tight [overflow-wrap:anywhere]">
+          {shiori.title}
+        </h1>
+        {minDate && (
+          <p className="text-base text-white/80">
+            {!maxDate || minDate === maxDate
+              ? formatDate(minDate)
+              : `${formatDate(minDate)} 〜 ${formatDate(maxDate)}`}
+          </p>
+        )}
       </header>
       <div className="flex flex-col gap-6 px-5 py-6">
         {/* 旅の情報セクション */}
@@ -123,6 +118,10 @@ export default async function ShioriPage({ params }: { params: Promise<{ id: str
           </section>
         )}
       </div>
+      <BottomActionBar className="bg-[#3D8A5A]">
+        <CopyUrlButton />
+        <EditButton id={id} />
+      </BottomActionBar>
     </main>
   );
 }

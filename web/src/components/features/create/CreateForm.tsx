@@ -21,6 +21,7 @@ import { CalendarDays, GripVertical, PenLine, Plus, X } from "lucide-react";
 import { useActionState, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import type { CreateShioriState } from "@/app/create/actions";
+import { BottomActionBar } from "@/components/features/common/BottomActionBar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
@@ -359,7 +360,10 @@ export function CreateForm({
   };
 
   return (
-    <form action={formAction} className="flex flex-col gap-7 px-5 py-6">
+    <form
+      action={formAction}
+      className="flex flex-1 flex-col gap-7 px-5 pt-6 [&_:is(input,textarea,button)]:scroll-mb-24"
+    >
       {/* タイトルセクション */}
       <section className="flex flex-col gap-2">
         <Label className="gap-1" htmlFor="title">
@@ -597,15 +601,16 @@ export function CreateForm({
           })),
         )}
       />
-      {/* 作成ボタン */}
-      <Button
-        className="h-[52px] w-full cursor-pointer gap-2 rounded-xl bg-[#3D8A5A] font-semibold text-base text-white shadow-[0_2px_8px_#3D8A5A30] hover:bg-[#2f6e47] active:scale-95"
-        disabled={pending}
-        type="submit"
-      >
-        <PenLine className="h-5 w-5" />
-        {pending ? "保存中..." : submitLabel}
-      </Button>
+      <BottomActionBar className="-mx-5 border-[#E5E4E1] border-t bg-[#F5F4F1]">
+        <Button
+          className="h-[52px] w-full cursor-pointer gap-2 rounded-xl bg-[#3D8A5A] font-semibold text-base text-white shadow-[0_2px_8px_#3D8A5A30] hover:bg-[#2f6e47] active:scale-95"
+          disabled={pending}
+          type="submit"
+        >
+          <PenLine className="h-5 w-5" />
+          {pending ? "保存中..." : submitLabel}
+        </Button>
+      </BottomActionBar>
     </form>
   );
 }
