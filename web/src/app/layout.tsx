@@ -54,7 +54,7 @@ export default function RootLayout({
       <body className="antialiased">
         {children}
         <Footer />
-        <Toaster position="bottom-center" />
+        <Toaster position="top-center" />
       </body>
     </html>
   );
